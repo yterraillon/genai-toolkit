@@ -1,0 +1,27 @@
+# Stack LLM locale : llama-swap + llama.cpp (llama-server) sur GPU NVIDIA.
+# Voir README.md pour l'usage.
+
+services:
+  llama-swap:
+    # Image "unified" : llama-swap + llama-server compilé depuis les sources.
+    # cuda13 = obligatoire pour les GPU Blackwell (RTX 50xx).
+    # Pour figer une version, remplacer par un tag épinglé (voir README).
+    image: ghcr.io/mostlygeek/llama-swap:unified-cuda13
+    container_name: llama-swap
+    restart: unless-stopped
+    gpus: all
+    ports:
+      # Exposé uniquement sur la machine locale.
+      - "127.0.0.1:${LLAMA_SWAP_PORT:-8080}:8080"
+    volumes:
+      - "${MODELS_DIR:-S:/AI Models}:/models:ro"
+      - ./config.yaml:/etc/llama-swap/config/config.yaml:ro
+    environment:
+      LLAMA_SWAP_LISTEN: 0.0.0.0:8080
+      LLAMA_SWAP_WATCH_CONFIG: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

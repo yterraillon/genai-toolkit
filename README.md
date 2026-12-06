@@ -7,6 +7,10 @@ Toolkit for GenAI assistants
 ./scripts/install.ps1     # copie agents/ et skills/ dans ~/.claude
 ```
 
+## Stack LLM locale
+
+`local-stack/` : llama.cpp + llama-swap en Docker (GPU NVIDIA) pour servir des modèles GGUF via une API OpenAI. Voir [local-stack/README.md](local-stack/README.md).
+
 ## Agents et skills de dev
 
 Chaque brique s'utilise seule. Voir `agents-models-matrix.md` pour les modèles.
