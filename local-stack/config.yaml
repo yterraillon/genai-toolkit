@@ -1,0 +1,45 @@
+# Configuration llama-swap.
+# Rechargée à chaud à chaque modification (LLAMA_SWAP_WATCH_CONFIG=true).
+# Doc : https://github.com/mostlygeek/llama-swap/blob/main/docs/config.example.yaml
+
+# Le premier chargement depuis un disque Windows (bind mount WSL2) peut être lent.
+healthCheckTimeout: 300
+logLevel: info
+startPort: 10001
+
+macros:
+  # Flags communs à tous les modèles :
+  #   -ngl 99           : toutes les couches sur le GPU
+  #   --flash-attn on   : attention plus rapide et moins gourmande en VRAM
+  #   --jinja           : utilise le chat template embarqué dans le GGUF (tool calling)
+  #   -ctk/-ctv q8_0    : KV cache quantifié, divise sa taille par ~2
+  server: >-
+    llama-server --host 127.0.0.1 --port ${PORT}
+    -ngl 99 --flash-attn on --jinja
+    -ctk q8_0 -ctv q8_0
+
+# Par défaut, un seul modèle est chargé à la fois : appeler un autre modèle
+# décharge le précédent (adapté à 12 Go de VRAM).
+models:
+  qwen2.5-coder-14b:
+    name: Qwen2.5 Coder 14B Instruct (Q4_K_M)
+    cmd: ${server} -m /models/Coding/qwen2.5-coder-14b-instruct-q4_k_m.gguf -c 16384
+    aliases:
+      - coder
+    ttl: 600
+
+  qwen3-14b:
+    name: Qwen3 14B (Q4_K_M)
+    cmd: ${server} -m /models/Generaliste/Qwen3-14B-Q4_K_M.gguf -c 16384
+    aliases:
+      - qwen3
+    ttl: 600
+
+  # Désactivé : ce GGUF déclare une architecture "olala" inconnue de llama.cpp
+  # ("unknown model architecture: 'olala'"). À réactiver si llama.cpp l'ajoute.
+  # olala-7a1b:
+  #   name: Olala v1.0 mini 7A1B (Q8_0)
+  #   cmd: ${server} -m /models/Generaliste/Olala-v1.0-mini-7A1B-q8_0-safe2.gguf -c 16384
+  #   aliases:
+  #     - olala
+  #   ttl: 600
