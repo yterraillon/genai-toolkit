@@ -1,1 +1,4 @@
-local-stack/.env
+local-text-stack/.env
+local-image-stack/.env
+local-image-stack/output/
+local-image-stack/input/

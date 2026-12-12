@@ -35,6 +35,16 @@ models:
       - qwen3
     ttl: 600
 
+  # Architecture hybride (qwen35) : 1 couche sur 4 en attention classique,
+  # le KV cache reste petit, d'où un contexte plus large pour 5,5 Go de poids.
+  qwen3.5-9b-uncensored:
+    name: Qwen3.5 9B Ultra Uncensored Heretic (Q4_K_M)
+    cmd: ${server} -m /models/Generaliste/Qwen3.5-9B-Ultra-Uncensored-Heretic-Q4_K_M.gguf -c 32768
+    aliases:
+      - uncensored
+    ttl: 600
+
+
   # Désactivé : ce GGUF déclare une architecture "olala" inconnue de llama.cpp
   # ("unknown model architecture: 'olala'"). À réactiver si llama.cpp l'ajoute.
   # olala-7a1b:

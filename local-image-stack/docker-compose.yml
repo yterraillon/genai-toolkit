@@ -1,0 +1,40 @@
+# Stack image locale : ComfyUI sur GPU NVIDIA.
+# Voir README.md pour l'usage.
+#
+# Même port hôte que local-text-stack (8080) : volontaire. Les deux stacks
+# partagent les 12 Go de VRAM, une seule peut tourner à la fois.
+
+services:
+  comfyui:
+    build: .
+    image: local/comfyui:v0.48.2
+    container_name: comfyui
+    restart: unless-stopped
+    gpus: all
+    ports:
+      # Exposé uniquement sur la machine locale.
+      - "127.0.0.1:${COMFYUI_PORT:-8080}:8188"
+    volumes:
+      # Arborescence ComfyUI : checkpoints/, diffusion_models/, text_encoders/, vae/, loras/…
+      - "${MODELS_DIR:-S:/AI Models/Images}:/opt/ComfyUI/models"
+      # Images générées, accessibles depuis Windows.
+      - ./output:/opt/ComfyUI/output
+      # Images importées (img2img, inpainting…).
+      - ./input:/opt/ComfyUI/input
+      # Réglages de l'UI.
+      - comfyui-user:/opt/ComfyUI/user
+      # Workflows : dossier Windows, monté par-dessus le volume ci-dessus.
+      # Liste « Workflows » de l'UI = ce dossier, dans les deux sens.
+      - "${WORKFLOWS_DIR:-S:/AI Models/Workflows}:/opt/ComfyUI/user/default/workflows"
+      # Custom nodes installés plus tard.
+      - comfyui-custom-nodes:/opt/ComfyUI/custom_nodes
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8188/system_stats', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  comfyui-user:
+  comfyui-custom-nodes:

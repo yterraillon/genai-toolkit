@@ -7,9 +7,14 @@ Toolkit for GenAI assistants
 ./scripts/install.ps1     # copie agents/ et skills/ dans ~/.claude
 ```
 
-## Stack LLM locale
+## Stacks locales (GPU NVIDIA, Docker)
 
-`local-stack/` : llama.cpp + llama-swap en Docker (GPU NVIDIA) pour servir des modèles GGUF via une API OpenAI. Voir [local-stack/README.md](local-stack/README.md).
+| Stack | Contenu |
+|---|---|
+| [`local-text-stack/`](local-text-stack/README.md) | llama.cpp + llama-swap : modèles GGUF derrière une API OpenAI. |
+| [`local-image-stack/`](local-image-stack/README.md) | ComfyUI : génération d'images. |
+
+Les deux exposent le port `8080` : une seule tourne à la fois (elles partagent la VRAM). `docker compose down` dans l'une avant `docker compose up -d` dans l'autre.
 
 ## Agents et skills de dev
 

@@ -1,4 +1,4 @@
-# local-stack : LLM locaux avec llama.cpp + llama-swap
+# local-text-stack : LLM locaux avec llama.cpp + llama-swap
 
 Sert les modèles GGUF de `S:\AI Models` derrière **une seule API compatible OpenAI**, sur le GPU, avec chargement et déchargement automatiques des modèles.
 
@@ -45,8 +45,10 @@ Les deux tournent dans **un seul conteneur** : l'image `ghcr.io/mostlygeek/llama
 
 ## Démarrage
 
+Partage le port `8080` (et la VRAM) avec [`local-image-stack`](../local-image-stack/README.md) : arrêter l'autre stack avant de démarrer celle-ci.
+
 ```powershell
-cd local-stack
+cd local-text-stack
 docker compose up -d          # démarre la stack
 docker compose logs -f        # suit les logs
 docker compose down           # arrête la stack
@@ -83,9 +85,11 @@ Modèles configurés :
 |---|---|---|---|
 | `qwen2.5-coder-14b` | `coder` | `Coding/qwen2.5-coder-14b-instruct-q4_k_m.gguf` | 16k |
 | `qwen3-14b` | `qwen3` | `Generaliste/Qwen3-14B-Q4_K_M.gguf` | 16k |
+| `qwen3.5-9b-uncensored` | `uncensored` | `Generaliste/Qwen3.5-9B-Ultra-Uncensored-Heretic-Q4_K_M.gguf` | 32k |
 | ~~`olala-7a1b`~~ | `olala` | `Generaliste/Olala-v1.0-mini-7A1B-q8_0-safe2.gguf` | désactivé : architecture `olala` inconnue de llama.cpp |
 
 Pour Qwen3, ajouter `/no_think` au message désactive le raisonnement.
+Pour Qwen3.5, passer `"chat_template_kwargs": {"enable_thinking": false}` dans le corps de la requête.
 
 ### Brancher un client
 
@@ -131,6 +135,8 @@ Un seul modèle tourne à la fois. Pour en garder plusieurs chargés simultaném
 
 ## Dépannage
 
+- **`port is already allocated`** : `local-image-stack` tourne. `docker compose down` dans ce dossier-là d'abord.
+- **Conteneur démarré mais `localhost:8080` refuse la connexion** : il a été créé pendant un conflit de port et n'a pas de redirection (`docker port llama-swap` ne renvoie rien). `docker compose up -d --force-recreate`.
 - **Premier chargement lent (~80 s pour un 14B)** : les modèles sont lus sur `S:` à travers le montage Windows → WSL2, qui est lent. Les chargements suivants profitent du cache. Pour aller plus vite, copier les modèles dans le système de fichiers WSL (par ex. un volume Docker) et pointer `MODELS_DIR` dessus.
 - **`upstream command exited prematurely`** : `llama-server` a planté au démarrage. Lancer la commande à la main pour voir l'erreur :
   ```powershell
