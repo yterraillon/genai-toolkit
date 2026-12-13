@@ -26,8 +26,11 @@ services:
       # Workflows : dossier Windows, monté par-dessus le volume ci-dessus.
       # Liste « Workflows » de l'UI = ce dossier, dans les deux sens.
       - "${WORKFLOWS_DIR:-S:/AI Models/Workflows}:/opt/ComfyUI/user/default/workflows"
-      # Custom nodes installés plus tard.
+      # Code des custom nodes (installés via le Manager). Leurs dépendances
+      # Python sont réinstallées au démarrage par entrypoint.sh.
       - comfyui-custom-nodes:/opt/ComfyUI/custom_nodes
+      # Cache pip : la réinstallation des dépendances ne retélécharge rien.
+      - comfyui-pip-cache:/root/.cache/pip
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8188/system_stats', timeout=4)"]
       interval: 30s
@@ -38,3 +41,4 @@ services:
 volumes:
   comfyui-user:
   comfyui-custom-nodes:
+  comfyui-pip-cache:

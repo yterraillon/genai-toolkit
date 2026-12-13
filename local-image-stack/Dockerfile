@@ -1,4 +1,4 @@
-# ComfyUI de base, sans custom nodes.
+# ComfyUI de base + ComfyUI-Manager. Les custom nodes vivent dans un volume.
 # Pas d'image Docker officielle Comfy-Org : on construit depuis les sources.
 FROM python:3.12-slim
 
@@ -23,6 +23,22 @@ RUN pip install --no-cache-dir "torch==${TORCH_VERSION}" torchvision torchaudio 
         --index-url ${TORCH_INDEX} \
     && pip install --no-cache-dir -r requirements.txt
 
+# ffmpeg : appelé directement par des custom nodes vidéo/audio (MAINodes, h3-editor…).
+# Couche séparée, après PyTorch, pour ne pas invalider son cache.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+# ComfyUI-Manager intégré (activé par --enable-manager). Contraintes : figent la
+# build CUDA de torch pour les dépendances des custom nodes (entrypoint.sh).
+RUN pip install --no-cache-dir -r manager_requirements.txt \
+    && pip freeze | grep -E '^(torch|torchvision|torchaudio)==' > /opt/constraints.txt
+
+# Réinstalle les dépendances des custom nodes à chaque démarrage (voir le script).
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+
 EXPOSE 8188
 
-CMD ["python", "main.py", "--listen", "0.0.0.0", "--port", "8188"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+# --enable-manager : ComfyUI-Manager intégré (installation des custom nodes).
+CMD ["python", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--enable-manager"]
