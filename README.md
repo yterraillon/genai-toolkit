@@ -11,10 +11,11 @@ Toolkit for GenAI assistants
 
 | Stack | Contenu |
 |---|---|
-| [`local-text-stack/`](local-text-stack/README.md) | llama.cpp + llama-swap : modèles GGUF derrière une API OpenAI. |
-| [`local-image-stack/`](local-image-stack/README.md) | ComfyUI : génération d'images. |
+| [`local-stacks/local-text-stack/`](local-stacks/local-text-stack/README.md) | llama.cpp + llama-swap : modèles GGUF derrière une API OpenAI. |
+| [`local-stacks/local-image-stack/`](local-stacks/local-image-stack/README.md) | ComfyUI : génération d'images. |
+| [`local-stacks/local-sound-stack/`](local-stacks/local-sound-stack/README.md) | Chatterbox : synthèse vocale et clonage de voix. |
 
-Les deux exposent le port `8080` : une seule tourne à la fois (elles partagent la VRAM). `docker compose down` dans l'une avant `docker compose up -d` dans l'autre.
+Toutes exposent le port `8080` : une seule tourne à la fois (elles partagent la VRAM). `docker compose down` dans l'une avant `docker compose up -d` dans l'autre.
 
 ## Agents et skills de dev
 

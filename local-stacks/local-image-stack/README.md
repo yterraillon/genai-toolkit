@@ -29,7 +29,7 @@ cd ..\local-image-stack; docker compose up -d
 ## Démarrage
 
 ```powershell
-cd local-image-stack
+cd local-stacks/local-image-stack
 docker compose up -d --build   # construit l'image (premier lancement ~10 min) et démarre
 docker compose logs -f         # suit les logs
 docker compose down            # arrête la stack

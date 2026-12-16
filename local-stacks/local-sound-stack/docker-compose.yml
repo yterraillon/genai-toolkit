@@ -1,0 +1,29 @@
+# Stack son locale : Chatterbox Multilingual sur GPU NVIDIA.
+# Voir README.md pour l'usage.
+#
+# Même port hôte que local-text-stack et local-image-stack (8080) : volontaire.
+# Les stacks partagent les 12 Go de VRAM, une seule peut tourner à la fois.
+
+services:
+  chatterbox:
+    build: .
+    image: local/chatterbox:0.1.7
+    container_name: chatterbox
+    restart: unless-stopped
+    gpus: all
+    ports:
+      # Exposé uniquement sur la machine locale.
+      - "127.0.0.1:${CHATTERBOX_PORT:-8080}:7860"
+    volumes:
+      # Cache Hugging Face : poids du modèle, téléchargés une seule fois.
+      - "${MODELS_DIR:-S:/AI Models/Audio}:/models"
+      # Fichiers de Gradio : extraits chargés et audios générés, accessibles
+      # depuis Windows. Gradio ne les efface jamais : le ménage se fait à la main.
+      - ./output:/tmp/gradio
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Premier lancement : téléchargement des poids avant que l'UI réponde.
+      start_period: 10m

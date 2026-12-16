@@ -1,4 +1,6 @@
-local-text-stack/.env
-local-image-stack/.env
-local-image-stack/output/
-local-image-stack/input/
+local-stacks/local-text-stack/.env
+local-stacks/local-image-stack/.env
+local-stacks/local-image-stack/output/
+local-stacks/local-image-stack/input/
+local-stacks/local-sound-stack/.env
+local-stacks/local-sound-stack/output/

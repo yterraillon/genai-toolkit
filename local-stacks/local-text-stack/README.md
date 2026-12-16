@@ -48,7 +48,7 @@ Les deux tournent dans **un seul conteneur** : l'image `ghcr.io/mostlygeek/llama
 Partage le port `8080` (et la VRAM) avec [`local-image-stack`](../local-image-stack/README.md) : arrêter l'autre stack avant de démarrer celle-ci.
 
 ```powershell
-cd local-text-stack
+cd local-stacks/local-text-stack
 docker compose up -d          # démarre la stack
 docker compose logs -f        # suit les logs
 docker compose down           # arrête la stack
