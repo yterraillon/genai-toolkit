@@ -15,7 +15,7 @@ cd ..\local-image-stack; docker compose up -d
 
 | Fichier | Contenu |
 |---|---|
-| `Dockerfile` | ComfyUI construit depuis les sources (pas d'image officielle), avec ComfyUI-Manager et ffmpeg (utilisé par les custom nodes vidéo/audio). Versions figées : `COMFYUI_VERSION`, `TORCH_VERSION`. |
+| `Dockerfile` | ComfyUI construit depuis les sources (pas d'image officielle), avec ComfyUI-Manager, ffmpeg (utilisé par les custom nodes vidéo/audio) et gcc (requis par Triton pour compiler ses kernels GPU). Versions figées : `COMFYUI_VERSION`, `TORCH_VERSION`. |
 | `entrypoint.sh` | Réinstalle les dépendances des custom nodes au démarrage, puis lance ComfyUI. |
 | `docker-compose.yml` | Service `comfyui` : GPU, port, volumes. |
 | `.env.example` | Variables à surcharger (`MODELS_DIR`, `WORKFLOWS_DIR`, `COMFYUI_PORT`). Copier en `.env` si besoin. |

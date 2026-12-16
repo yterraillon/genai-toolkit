@@ -23,10 +23,12 @@ RUN pip install --no-cache-dir "torch==${TORCH_VERSION}" torchvision torchaudio 
         --index-url ${TORCH_INDEX} \
     && pip install --no-cache-dir -r requirements.txt
 
-# ffmpeg : appelé directement par des custom nodes vidéo/audio (MAINodes, h3-editor…).
 # Couche séparée, après PyTorch, pour ne pas invalider son cache.
+# - ffmpeg : appelé directement par des custom nodes vidéo/audio (MAINodes, h3-editor…).
+# - gcc + libc6-dev : Triton (utilisé par PyTorch pour certains kernels GPU)
+#   compile un module C au premier lancement ; sans compilateur, « Failed to find C compiler ».
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg \
+    && apt-get install -y --no-install-recommends ffmpeg gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # ComfyUI-Manager intégré (activé par --enable-manager). Contraintes : figent la
